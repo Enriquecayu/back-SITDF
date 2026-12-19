@@ -21,6 +21,15 @@ const Dispensacion = sequelize.define(
                 min: { args: [1], msg: 'La cantidad entregada debe ser al menos 1' },
             },
         },
+        dni_retira: {
+            type: DataTypes.STRING(20),
+            allowNull: false,
+        },
+        es_titular: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: true,
+        },
         receta_id: {
             type: DataTypes.UUID,
             allowNull: false,

@@ -9,15 +9,27 @@ const Receta = sequelize.define(
             defaultValue: DataTypes.UUIDV4,
             primaryKey: true,
         },
+        codigo_receta: {
+            type: DataTypes.STRING(30),
+            allowNull: false,
+            unique: true,
+            validate: {
+                notEmpty: { msg: 'El código de receta es obligatorio' },
+            },
+        },
         fecha_emision: {
             type: DataTypes.DATE,
             allowNull: false,
             defaultValue: DataTypes.NOW,
         },
-        estado: {
-            type: DataTypes.ENUM('PENDIENTE', 'DISPENSADA', 'ANULADA'),
+        fecha_vencimiento: {
+            type: DataTypes.DATEONLY,
             allowNull: false,
-            defaultValue: 'PENDIENTE',
+        },
+        estado: {
+            type: DataTypes.ENUM('EMITIDA', 'PARCIAL', 'DISPENSADA', 'VENCIDA', 'ANULADA'),
+            allowNull: false,
+            defaultValue: 'EMITIDA',
         },
         medico_id: {
             type: DataTypes.UUID,

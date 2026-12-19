@@ -14,6 +14,16 @@ const Profesional = sequelize.define(
             allowNull: false,
             unique: true,
         },
+        dni: {
+            type: DataTypes.STRING(20),
+            allowNull: false,
+            unique: true,
+        },
+        matricula: {
+            type: DataTypes.STRING(30),
+            allowNull: false,
+            unique: true,
+        },
         nombre: {
             type: DataTypes.STRING(100),
             allowNull: false,
@@ -21,15 +31,12 @@ const Profesional = sequelize.define(
                 notEmpty: { msg: 'El nombre es obligatorio' },
             },
         },
-        dni: {
-            type: DataTypes.STRING(20),
+        apellido: {
+            type: DataTypes.STRING(100),
             allowNull: false,
-            unique: true,
-        },
-        matricula: {
-            type: DataTypes.STRING(40),
-            allowNull: false,
-            unique: true,
+            validate: {
+                notEmpty: { msg: 'El apellido es obligatorio' },
+            },
         },
         especialidad: {
             type: DataTypes.STRING(100),

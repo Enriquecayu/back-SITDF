@@ -15,6 +15,7 @@ const formatearUsuario = (usuario) => {
         rol: usuario.rol,
         activo: usuario.activo,
         nombre: perfil?.nombre ?? null,
+        apellido: perfil?.apellido ?? null,
         dni: perfil?.dni ?? null,
         matricula: ROLES_PROFESIONAL.includes(usuario.rol) ? (perfil?.matricula ?? null) : undefined,
         perfilId: perfil?.id ?? null,
@@ -24,13 +25,30 @@ const formatearUsuario = (usuario) => {
 export const register = async (req, res) => {
     const t = await sequelize.transaction();
     try {
-        const { nombre, email, password, dni } = req.body;
+        const {
+            nombre,
+            apellido,
+            fecha_nacimiento,
+            historia_clinica,
+            obra_social,
+            email,
+            password,
+            dni,
+        } = req.body;
 
-        if (!nombre || !email || !password || !dni) {
+        if (
+            !nombre ||
+            !apellido ||
+            !fecha_nacimiento ||
+            !historia_clinica ||
+            !email ||
+            !password ||
+            !dni
+        ) {
             await t.rollback();
             return res.status(400).json({
                 ok: false,
-                error: 'Nombre, email, contraseña y DNI son obligatorios.',
+                error: 'Nombre, apellido, fecha de nacimiento, historia clínica, email, contraseña y DNI son obligatorios.',
             });
         }
 
@@ -46,6 +64,11 @@ export const register = async (req, res) => {
             return res.status(409).json({ ok: false, error: 'El DNI ya se encuentra registrado.' });
         }
 
+        if (await Paciente.findOne({ where: { historia_clinica }, transaction: t })) {
+            await t.rollback();
+            return res.status(409).json({ ok: false, error: 'La historia clínica ya está registrada.' });
+        }
+
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash(password, salt);
 
@@ -55,7 +78,15 @@ export const register = async (req, res) => {
         );
 
         const perfilCreado = await Paciente.create(
-            { usuario_id: nuevoUsuario.id, nombre, dni },
+            {
+                usuario_id: nuevoUsuario.id,
+                nombre: nombre.trim(),
+                apellido: apellido.trim(),
+                fecha_nacimiento,
+                historia_clinica: historia_clinica.trim(),
+                obra_social: obra_social?.trim() || null,
+                dni: dni.trim(),
+            },
             { transaction: t }
         );
         nuevoUsuario.setDataValue('paciente', perfilCreado);
@@ -70,6 +101,18 @@ export const register = async (req, res) => {
     } catch (error) {
         await t.rollback();
         console.error('Error en register:', error);
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({
+                ok: false,
+                error: error.errors?.[0]?.message || 'Ya existe un registro con esos datos únicos.',
+            });
+        }
+        if (error.name === 'SequelizeValidationError') {
+            return res.status(400).json({
+                ok: false,
+                error: error.errors?.[0]?.message || 'Datos de paciente inválidos.',
+            });
+        }
         return res.status(500).json({
             ok: false,
             error: 'Error al registrar el paciente.',
@@ -77,7 +120,6 @@ export const register = async (req, res) => {
         });
     }
 };
-
 
 export const login = async (req, res) => {
     try {

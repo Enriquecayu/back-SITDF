@@ -14,6 +14,11 @@ const Paciente = sequelize.define(
             allowNull: false,
             unique: true,
         },
+        dni: {
+            type: DataTypes.STRING(20),
+            allowNull: false,
+            unique: true,
+        },
         nombre: {
             type: DataTypes.STRING(100),
             allowNull: false,
@@ -21,8 +26,19 @@ const Paciente = sequelize.define(
                 notEmpty: { msg: 'El nombre es obligatorio' },
             },
         },
-        dni: {
-            type: DataTypes.STRING(20),
+        apellido: {
+            type: DataTypes.STRING(100),
+            allowNull: false,
+            validate: {
+                notEmpty: { msg: 'El apellido es obligatorio' },
+            },
+        },
+        fecha_nacimiento: {
+            type: DataTypes.DATEONLY,
+            allowNull: false,
+        },
+        historia_clinica: {
+            type: DataTypes.STRING(50),
             allowNull: false,
             unique: true,
         },

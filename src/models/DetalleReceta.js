@@ -16,6 +16,21 @@ const DetalleReceta = sequelize.define(
                 min: { args: [1], msg: 'La cantidad prescrita debe ser al menos 1' },
             },
         },
+        cantidad_retirada: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0,
+            validate: {
+                min: { args: [0], msg: 'La cantidad retirada no puede ser negativa' },
+            },
+        },
+        posologia: {
+            type: DataTypes.STRING(255),
+            allowNull: false,
+            validate: {
+                notEmpty: { msg: 'La posología es obligatoria' },
+            },
+        },
         indicaciones: {
             type: DataTypes.TEXT,
             allowNull: true,
