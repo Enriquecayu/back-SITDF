@@ -1,4 +1,5 @@
 import { Medicamento, Lote } from '../models/index.js';
+import { Op } from 'sequelize';
 
 export const listarMedicamentos = async (req, res) => {
     try {

@@ -7,6 +7,7 @@ import medicamentoRoutes from './src/routes/medicamento.routes.js';
 import loteRoutes from './src/routes/lote.routes.js';
 import pacienteRoutes from './src/routes/paciente.routes.js';
 import recetaRoutes from './src/routes/receta.routes.js';
+import dispensacionRoutes from './src/routes/dispensacion.routes.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -19,6 +20,7 @@ app.use('/api/medicamentos', medicamentoRoutes);
 app.use('/api/lotes', loteRoutes);
 app.use('/api/pacientes', pacienteRoutes);
 app.use('/api/recetas', recetaRoutes);
+app.use('/api/dispensaciones', dispensacionRoutes);
 
 // 404 para rutas inexistentes (siempre al final, antes de arrancar)
 app.use((req, res) => {
